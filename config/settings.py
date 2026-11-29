@@ -103,6 +103,14 @@ if DATABASE_URL:
         raise ImproperlyConfigured('DATABASE_URL must reference a PostgreSQL database.')
     # Aiven supports TLS. sslmode=require encrypts, but for certificate
     # and hostname verification prefer verify-full + the Aiven CA cert.
+    if not DEBUG and (
+        DATABASES['default'].get('NAME') != 'total_checklist'
+        or DATABASES['default'].get('USER') != 'checklist_app'
+    ):
+        raise ImproperlyConfigured(
+            'Production DATABASE_URL must use checklist_app and total_checklist; '
+            'refusing to migrate another application database.'
+        )
     DATABASES['default']['OPTIONS'].setdefault('sslmode', 'require')
     ca_path = os.environ.get('DATABASE_SSLROOTCERT')
     if ca_path:
