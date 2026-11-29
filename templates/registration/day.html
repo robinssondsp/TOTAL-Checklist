@@ -1,0 +1,81 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TOTAL Checklist | Paso de la Arena</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    <main class="app">
+        <header class="topbar">
+            <div>
+                <div class="brand">TOTAL</div>
+                <div class="subtitle">CHECKLIST DE TIENDA</div>
+                <div class="subtitle">PASO DE LA ARENA</div>
+            </div>
+            <div class="month">{{ fecha_actual|date:"F Y" }}</div>
+        </header>
+
+        <section class="summary">
+            <div class="kpi">
+                <span class="kpi-label">Tareas</span>
+                <strong>{{ total_tareas }}</strong>
+            </div>
+            <div class="kpi">
+                <span class="kpi-label">Realizadas</span>
+                <strong>{{ realizadas }}</strong>
+            </div>
+            <div class="kpi">
+                <span class="kpi-label">Pendientes</span>
+                <strong>{{ pendientes }}</strong>
+            </div>
+            <div class="kpi">
+                <span class="kpi-label">Avance diario</span>
+                <strong>{{ porcentaje }}%</strong>
+            </div>
+        </section>
+
+        <nav class="date-strip" aria-label="Seleccionar fecha">
+            {% for dia in dias_mes %}
+                <a href="?fecha={{ dia|date:'Y-m-d' }}"
+                   class="day-chip {% if dia == fecha_actual %}active{% endif %}">
+                    <span class="day-num">{{ dia|date:"j" }}</span>
+                    <span class="day-name">{{ dia|date:"D" }}</span>
+                </a>
+            {% endfor %}
+        </nav>
+
+        {% for modulo in modulos %}
+            <section class="module">
+                <div class="module-title">{{ modulo.nombre }}</div>
+                <div class="tasks">
+                    {% for tarea in modulo.tareas %}
+                        <form method="post" class="task-row">
+                            {% csrf_token %}
+                            <input type="hidden" name="tarea_id" value="{{ tarea.id }}">
+                            <button type="submit"
+                                class="task-btn {% if tarea.completada %}done{% endif %}">
+                                <span class="box">
+                                    {% if tarea.completada %}✓{% endif %}
+                                </span>
+                                <span class="task-name">{{ tarea.nombre }}</span>
+                            </button>
+                        </form>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endfor %}
+
+        <footer class="footer">
+            <span>Usuario: {{ request.user.username }}</span>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">Salir</button>
+            </form>
+        </footer>
+    </main>
+</body>
+</html>

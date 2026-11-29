@@ -1,0 +1,111 @@
+from datetime import date, timedelta
+from calendar import monthrange
+
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect
+from django.urls import reverse
+from django.db.models import Count, Q
+
+from .models import Task, TaskCheck
+
+
+def siguiente_dia_habil(fecha):
+    while fecha.weekday() == 6:  # domingo
+        fecha += timedelta(days=1)
+    return fecha
+
+
+def dias_habiles_del_mes(anio, mes):
+    ultimo_dia = monthrange(anio, mes)[1]
+    dias = []
+    for d in range(1, ultimo_dia + 1):
+        actual = date(anio, mes, d)
+        if actual.weekday() != 6:  # excluir domingos
+            dias.append(actual)
+    return dias
+
+
+@login_required
+def checklist_dia(request):
+    hoy = date.today()
+
+    fecha_str = request.GET.get('fecha')
+    if fecha_str:
+        try:
+            anio, mes, dia = map(int, fecha_str.split('-'))
+            fecha_actual = date(anio, mes, dia)
+        except ValueError:
+            fecha_actual = hoy
+    else:
+        fecha_actual = hoy
+
+    fecha_actual = siguiente_dia_habil(fecha_actual)
+
+    if request.method == 'POST':
+        tarea_id = request.POST.get('tarea_id')
+        if tarea_id:
+            tarea = Task.objects.get(id=tarea_id, activo=True)
+            check, created = TaskCheck.objects.get_or_create(
+                tarea=tarea,
+                fecha=fecha_actual,
+                defaults={
+                    'completada': True,
+                    'actualizado_por': request.user,
+                }
+            )
+
+            if not created:
+                check.completada = not check.completada
+                check.actualizado_por = request.user
+                check.save()
+
+        return redirect(f"{reverse('checklist:inicio')}?fecha={fecha_actual.isoformat()}")
+
+    tareas = Task.objects.filter(activo=True).order_by('modulo', 'orden', 'nombre')
+
+    checks = TaskCheck.objects.filter(fecha=fecha_actual)
+    checks_map = {c.tarea_id: c for c in checks}
+
+    modulos = []
+    for modulo_key, modulo_label in [
+        ('SISTEMAS', 'SISTEMAS'),
+        ('LAYOUT', 'LAYOUT'),
+        ('DEPOSITO', 'DEPÓSITO'),
+    ]:
+        tareas_modulo = []
+        for tarea in tareas.filter(modulo=modulo_key):
+            check = checks_map.get(tarea.id)
+            tareas_modulo.append({
+                'id': tarea.id,
+                'nombre': tarea.nombre,
+                'completada': check.completada if check else False,
+            })
+
+        modulos.append({
+            'codigo': modulo_key,
+            'nombre': modulo_label,
+            'tareas': tareas_modulo,
+        })
+
+    dias_mes = dias_habiles_del_mes(fecha_actual.year, fecha_actual.month)
+
+    resumen = TaskCheck.objects.filter(fecha=fecha_actual).aggregate(
+        total=Count('id'),
+        realizadas=Count('id', filter=Q(completada=True)),
+    )
+
+    total_tareas = Task.objects.filter(activo=True).count()
+    realizadas = TaskCheck.objects.filter(fecha=fecha_actual, completada=True).count()
+    pendientes = total_tareas - realizadas
+    porcentaje = round((realizadas / total_tareas) * 100, 1) if total_tareas else 0
+
+    contexto = {
+        'fecha_actual': fecha_actual,
+        'modulos': modulos,
+        'dias_mes': dias_mes,
+        'total_tareas': total_tareas,
+        'realizadas': realizadas,
+        'pendientes': pendientes,
+        'porcentaje': porcentaje,
+    }
+    return render(request, 'checklist/day.html', contexto)
