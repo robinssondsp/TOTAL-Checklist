@@ -103,6 +103,41 @@ a {
     font-size: 1.65rem;
 }
 
+.date-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0 8px;
+}
+
+.date-toolbar-label {
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.today-btn {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20px;
+    color: var(--white);
+    background: var(--total);
+    border: 1px solid var(--total);
+    border-radius: 11px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    box-shadow: 0 2px 5px rgb(32 54 58 / 10%);
+}
+
+.today-btn:hover {
+    background: var(--total-light);
+}
+
 .date-strip {
     display: flex;
     gap: 8px;
@@ -133,6 +168,7 @@ a {
     border-color: var(--total);
 }
 
+.today-btn:focus-visible,
 .day-chip:focus-visible,
 .task-btn:focus-visible,
 .logout-btn:focus-visible {

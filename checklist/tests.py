@@ -1,5 +1,6 @@
 from datetime import date
 from io import StringIO
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
@@ -60,6 +61,17 @@ class ChecklistViewTests(TestCase):
         check.refresh_from_db()
         self.assertFalse(check.completada)
         self.assertRedirects(second_response, url)
+
+    @patch('checklist.views.timezone.localdate', return_value=date(2026, 11, 30))
+    def test_today_button_returns_to_local_today_from_another_date(self, mocked_today):
+        selected_url = f"{reverse('checklist:inicio')}?fecha=2026-11-28"
+        response = self.client.get(selected_url)
+        self.assertContains(response, 'aria-label="Ir a hoy"')
+        self.assertContains(response, f'href="{reverse("checklist:inicio")}"')
+
+        today_response = self.client.get(reverse('checklist:inicio'))
+        self.assertEqual(today_response.context['fecha_actual'], date(2026, 11, 30))
+        self.assertFalse(TaskCheck.objects.exists())
 
     def test_sunday_selection_advances_to_monday(self):
         response = self.client.get(

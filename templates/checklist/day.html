@@ -36,6 +36,13 @@
             </div>
         </section>
 
+        <div class="date-toolbar">
+            <span class="date-toolbar-label">Seleccionar fecha</span>
+            <a href="{% url 'checklist:inicio' %}"
+               class="today-btn"
+               aria-label="Ir a hoy">HOY</a>
+        </div>
+
         <nav class="date-strip" aria-label="Seleccionar fecha">
             {% for dia in dias_mes %}
                 <a href="?fecha={{ dia|date:'Y-m-d' }}"
