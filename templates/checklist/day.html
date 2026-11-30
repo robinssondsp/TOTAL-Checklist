@@ -88,5 +88,19 @@
             </form>
         </footer>
     </main>
+    <script>
+        window.addEventListener('load', function () {
+            const barra = document.querySelector('.date-strip');
+            const diaSeleccionado = barra?.querySelector('.day-chip.active');
+            if (!barra || !diaSeleccionado) return;
+
+            const barraRect = barra.getBoundingClientRect();
+            const diaRect = diaSeleccionado.getBoundingClientRect();
+            const desplazamiento = diaRect.left - barraRect.left
+                - (barra.clientWidth - diaRect.width) / 2;
+
+            barra.scrollLeft += desplazamiento;
+        });
+    </script>
 </body>
 </html>
