@@ -21,23 +21,64 @@
             <div class="month">{{ fecha_actual|date:"F Y" }}</div>
         </header>
 
-        <section class="summary" aria-label="Resumen del día">
-            <div class="kpi">
-                <span class="kpi-label">Tareas</span>
+        <section class="summary" aria-label="Resumen del día"
+                 data-total="{{ total_tareas }}"
+                 data-porcentaje="{{ porcentaje|stringformat:'f' }}">
+            <article class="kpi kpi-total">
+                <div class="kpi-heading">
+                    <span class="kpi-symbol" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 10l1.5 1.5L12 9m1.5 2h3M8 16l1.5 1.5L12 15m1.5 2h3"/></svg>
+                    </span>
+                    <span class="kpi-label">Tareas</span>
+                </div>
                 <strong>{{ total_tareas }}</strong>
-            </div>
-            <div class="kpi">
-                <span class="kpi-label">Realizadas</span>
-                <strong>{{ realizadas }}</strong>
-            </div>
-            <div class="kpi">
-                <span class="kpi-label">Pendientes</span>
+                <span class="kpi-footnote">Plan del día</span>
+                <span class="kpi-texture" aria-hidden="true"></span>
+            </article>
+
+            <article class="kpi kpi-done">
+                <div class="kpi-heading">
+                    <span class="kpi-symbol" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+                    </span>
+                    <span class="kpi-label">Realizadas</span>
+                </div>
+                <div class="kpi-body">
+                    <div class="kpi-figure"><strong>{{ realizadas }}</strong><span class="kpi-footnote">Completadas</span></div>
+                    <div class="kpi-donut" data-ring="done" style="--progress:{% widthratio realizadas total_tareas 100 %};" aria-hidden="true">
+                        <span data-kpi="done-pct">{% widthratio realizadas total_tareas 100 %}%</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="kpi kpi-pending">
+                <div class="kpi-heading">
+                    <span class="kpi-symbol" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    </span>
+                    <span class="kpi-label">Pendientes</span>
+                </div>
                 <strong>{{ pendientes }}</strong>
-            </div>
-            <div class="kpi">
-                <span class="kpi-label">Avance diario</span>
-                <strong>{{ porcentaje }}%</strong>
-            </div>
+                <div class="kpi-progress-track" aria-hidden="true">
+                    <span class="kpi-progress-fill" data-kpi="pending-bar" style="width:{% widthratio pendientes total_tareas 100 %}%;"></span>
+                </div>
+                <span class="kpi-footnote"><span data-kpi="pending-pct">{% widthratio pendientes total_tareas 100 %}%</span> por realizar</span>
+            </article>
+
+            <article class="kpi kpi-advance">
+                <div class="kpi-heading">
+                    <span class="kpi-symbol" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 3 8-9M16 5h5v5"/></svg>
+                    </span>
+                    <span class="kpi-label">Avance diario</span>
+                </div>
+                <div class="kpi-body">
+                    <div class="kpi-figure"><strong>{{ porcentaje }}%</strong><span class="kpi-footnote">Progreso general</span></div>
+                    <div class="kpi-donut kpi-donut-large" data-ring="advance" style="--progress:{% widthratio realizadas total_tareas 100 %};" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 13l5 5L20 6"/></svg>
+                    </div>
+                </div>
+            </article>
         </section>
 
         <div class="date-toolbar">
@@ -183,9 +224,29 @@
             }
 
             function updateSummary(realizadas, pendientes, porcentaje) {
-                const values = [null, realizadas, pendientes, porcentaje + '%'];
-                document.querySelectorAll('.summary .kpi strong').forEach((element, index) => {
-                    if (index > 0) element.textContent = values[index];
+                const summary = document.querySelector('.summary');
+                if (!summary) return;
+                const total = Number(summary.dataset.total) || 0;
+                const completedPct = total ? Math.min(100, Math.max(0, realizadas / total * 100)) : 0;
+                const pendingPct = total ? Math.min(100, Math.max(0, pendientes / total * 100)) : 0;
+                const formatPct = value => Number(value).toLocaleString('es-UY', {
+                    maximumFractionDigits: 1,
+                    minimumFractionDigits: 0,
+                }) + '%';
+
+                const strong = summary.querySelectorAll('.kpi strong');
+                if (strong.length !== 4) return;
+                strong[0].textContent = total;
+                strong[1].textContent = realizadas;
+                strong[2].textContent = pendientes;
+                strong[3].textContent = formatPct(porcentaje);
+                summary.dataset.porcentaje = String(porcentaje);
+
+                summary.querySelector('[data-kpi="done-pct"]').textContent = formatPct(completedPct);
+                summary.querySelector('[data-kpi="pending-pct"]').textContent = formatPct(pendingPct);
+                summary.querySelector('[data-kpi="pending-bar"]').style.width = pendingPct + '%';
+                summary.querySelectorAll('[data-ring]').forEach(ring => {
+                    ring.style.setProperty('--progress', completedPct);
                 });
             }
 
@@ -226,6 +287,7 @@
                 const completedNow = !completedBefore;
                 const summary = document.querySelectorAll('.summary .kpi strong');
                 const previousSummary = Array.from(summary, el => el.textContent);
+                const previousPercentage = Number(document.querySelector('.summary')?.dataset.porcentaje) || 0;
                 const currentCount = Number(previousSummary[1]) || 0;
                 const total = Number(previousSummary[0]) || 0;
                 const nextCount = currentCount + (completedNow ? 1 : -1);
@@ -264,7 +326,8 @@
                     button.classList.toggle('done', completedBefore);
                     button.setAttribute('aria-pressed', String(completedBefore));
                     if (box) box.textContent = completedBefore ? '✓' : '';
-                    summary.forEach((el, i) => { el.textContent = previousSummary[i]; });
+                    updateSummary(Number(previousSummary[1]) || 0,
+                        Number(previousSummary[2]) || 0, previousPercentage);
                     showError();
                 } finally {
                     button.classList.remove('is-saving');
