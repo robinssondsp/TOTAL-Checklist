@@ -38,6 +38,11 @@ class ChecklistViewTests(TestCase):
         self.assertContains(response, 'PASO DE LA ARENA')
         self.assertContains(response, "barra.querySelector('.day-chip.active')")
         self.assertContains(response, 'barra.scrollLeft += desplazamiento;')
+        self.assertContains(response, "fetch(url, {")
+        self.assertContains(response, "window.history.pushState(")
+        self.assertContains(response, "new FormData(form)")
+        self.assertContains(response, "window.addEventListener('popstate'")
+
 
     def test_checklist_requires_login(self):
         self.client.logout()
