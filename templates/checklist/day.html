@@ -155,6 +155,13 @@
                 return true;
             }
 
+            function updateSummary(realizadas, pendientes, porcentaje) {
+                const values = [null, realizadas, pendientes, porcentaje + '%'];
+                document.querySelectorAll('.summary .kpi strong').forEach((element, index) => {
+                    if (index > 0) element.textContent = values[index];
+                });
+            }
+
             document.addEventListener('click', async function (event) {
                 const link = event.target.closest('.date-strip a, .today-btn');
                 if (!link || event.defaultPrevented || event.button !== 0 ||
@@ -163,6 +170,8 @@
                 event.preventDefault();
                 if (pending) return;
                 pending = true;
+                link.classList.add('is-loading');
+                link.setAttribute('aria-busy', 'true');
                 try {
                     const url = new URL(link.href, window.location.href);
                     if (await loadScreen(url.href)) {
@@ -171,6 +180,8 @@
                 } catch (error) {
                     showError();
                 } finally {
+                    link.classList.remove('is-loading');
+                    link.removeAttribute('aria-busy');
                     pending = false;
                 }
             });
@@ -181,18 +192,57 @@
                 event.preventDefault();
                 if (pending) return;
                 pending = true;
+
                 const button = form.querySelector('button[type="submit"]');
-                const selectedTaskId = form.querySelector('[name="tarea_id"]')?.value;
-                if (button) button.disabled = true;
+                const box = button?.querySelector('.box');
+                const completedBefore = button?.classList.contains('done') || false;
+                const completedNow = !completedBefore;
+                const summary = document.querySelectorAll('.summary .kpi strong');
+                const previousSummary = Array.from(summary, el => el.textContent);
+                const currentCount = Number(previousSummary[1]) || 0;
+                const total = Number(previousSummary[0]) || 0;
+                const nextCount = currentCount + (completedNow ? 1 : -1);
+
+                // Feedback inmediato; la respuesta del servidor confirma el estado final.
+                button.classList.toggle('done', completedNow);
+                button.setAttribute('aria-pressed', String(completedNow));
+                if (box) box.textContent = completedNow ? '✓' : '';
+                updateSummary(nextCount, Math.max(0, total - nextCount),
+                    total ? Math.round(nextCount / total * 1000) / 10 : 0);
+                button.classList.add('is-saving');
+                button.disabled = true;
+                button.setAttribute('aria-busy', 'true');
+
                 try {
-                    await loadScreen(window.location.href, {
+                    const response = await fetch(window.location.href, {
                         method: 'POST',
+                        credentials: 'same-origin',
+                        cache: 'no-store',
+                        headers: {'X-Requested-With': 'XMLHttpRequest'},
                         body: new FormData(form),
-                    }, selectedTaskId);
+                    });
+                    if (response.redirected && response.url.includes('/accounts/login/')) {
+                        window.location.assign(response.url);
+                        return;
+                    }
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    const result = await response.json();
+                    if (typeof result.completada !== 'boolean') throw new Error('Respuesta no válida');
+                    button.classList.toggle('done', result.completada);
+                    button.setAttribute('aria-pressed', String(result.completada));
+                    if (box) box.textContent = result.completada ? '✓' : '';
+                    updateSummary(result.realizadas, result.pendientes, result.porcentaje);
                 } catch (error) {
-                    if (button) button.disabled = false;
+                    // No reintentar automáticamente un POST: podría invertir otra vez la tarea.
+                    button.classList.toggle('done', completedBefore);
+                    button.setAttribute('aria-pressed', String(completedBefore));
+                    if (box) box.textContent = completedBefore ? '✓' : '';
+                    summary.forEach((el, i) => { el.textContent = previousSummary[i]; });
                     showError();
                 } finally {
+                    button.classList.remove('is-saving');
+                    button.removeAttribute('aria-busy');
+                    button.disabled = false;
                     pending = false;
                 }
             });
