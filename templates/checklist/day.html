@@ -253,11 +253,23 @@
 
                 const strong = summary.querySelectorAll('.kpi strong');
                 if (strong.length !== 4) return;
+                const originalValues = Array.from(strong, element => element.textContent);
                 strong[0].textContent = total;
                 strong[1].textContent = realizadas;
                 strong[2].textContent = pendientes;
                 strong[3].textContent = formatPct(porcentaje);
                 summary.dataset.porcentaje = String(porcentaje);
+                if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    strong.forEach((element, index) => {
+                        if (index === 0 || originalValues[index] === element.textContent) return;
+                        element.classList.remove('kpi-number-bump');
+                        void element.offsetWidth;
+                        element.classList.add('kpi-number-bump');
+                        element.addEventListener('animationend', () => {
+                            element.classList.remove('kpi-number-bump');
+                        }, {once: true});
+                    });
+                }
 
                 summary.querySelector('[data-kpi="done-pct"]').textContent = formatPct(completedPct);
                 summary.querySelector('[data-kpi="pending-pct"]').textContent = formatPct(pendingPct);
