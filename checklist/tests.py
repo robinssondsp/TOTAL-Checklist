@@ -88,6 +88,43 @@ class ChecklistViewTests(TestCase):
         self.assertContains(response, 'style="width:53%;"')
         self.assertContains(response, "ring.style.setProperty('--progress', completedPct + '%');")
 
+    @patch('checklist.views.timezone.localdate', return_value=date(2026, 11, 30))
+    def test_module_progress_matches_saved_tasks(self, mocked_today):
+        from .models import TaskCheck
+
+        tasks = list(Task.objects.filter(modulo='SISTEMAS').order_by('orden')[:2])
+        for task in tasks:
+            TaskCheck.objects.create(
+                tarea=task,
+                fecha=date(2026, 11, 30),
+                completada=True,
+                actualizado_por=self.user,
+            )
+        response = self.client.get(reverse('checklist:inicio'))
+        modules = response.context['modulos']
+        self.assertEqual((modules[0]['realizadas'], modules[0]['total']), (2, 4))
+        self.assertEqual(modules[0]['porcentaje'], 50.0)
+        self.assertEqual((modules[1]['realizadas'], modules[1]['total']), (0, 8))
+        self.assertContains(response, 'class="module-count"', count=3)
+        self.assertContains(response, 'class="module-progress"', count=3)
+        self.assertContains(response, 'aria-valuenow="2"')
+        self.assertContains(response, 'width:50.000000%;')
+
+    @patch('checklist.views.timezone.localdate', return_value=date(2026, 11, 30))
+    def test_completed_day_message_depends_on_saved_progress(self, mocked_today):
+        for task in Task.objects.filter(activo=True):
+            TaskCheck.objects.create(
+                tarea=task,
+                fecha=date(2026, 11, 30),
+                completada=True,
+                actualizado_por=self.user,
+            )
+        response = self.client.get(reverse('checklist:inicio'))
+        self.assertContains(response, 'class="day-complete"')
+        self.assertContains(response, '¡Jornada completada!')
+        self.assertContains(response, 'updateCompletionBanner(result.realizadas')
+        self.assertContains(response, "updateModuleProgress(form, completedBefore, completedNow)")
+
     def test_checklist_requires_login(self):
         self.client.logout()
 
