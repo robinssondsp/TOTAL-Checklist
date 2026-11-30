@@ -248,6 +248,33 @@ a {
     line-height: 1.4;
 }
 
+.task-btn.is-saving {
+    position: relative;
+    border-color: var(--total);
+}
+
+.task-btn.is-saving::after {
+    content: '';
+    width: 13px;
+    height: 13px;
+    flex: 0 0 13px;
+    margin-left: auto;
+    border: 2px solid rgb(0 111 115 / 25%);
+    border-top-color: var(--total);
+    border-radius: 50%;
+    animation: checklist-spin 650ms linear infinite;
+}
+
+.today-btn.is-loading,
+.day-chip.is-loading {
+    opacity: 0.7;
+    box-shadow: 0 0 0 2px var(--total-light);
+}
+
+@keyframes checklist-spin {
+    to { transform: rotate(360deg); }
+}
+
 .task-btn:hover {
     border-color: var(--total);
 }
