@@ -82,6 +82,19 @@ def checklist_dia(request):
     checks = TaskCheck.objects.filter(fecha=fecha_actual)
     checks_map = {c.tarea_id: c for c in checks}
 
+    # Iconos visuales definidos por módulo y orden; no se guardan en la base.
+    iconos_tareas = {
+        'SISTEMAS': ('whatsapp', 'carrito', 'mensaje', 'herramienta'),
+        'LAYOUT': ('estanteria', 'limpieza', 'mostrador', 'panel', 'luz',
+                   'envio', 'bano', 'fachada'),
+        'DEPOSITO': ('estanteria', 'limpieza', 'pasillo', 'luz', 'cajas'),
+    }
+    iconos_modulos = {
+        'SISTEMAS': 'sistemas',
+        'LAYOUT': 'tienda',
+        'DEPOSITO': 'deposito',
+    }
+
     modulos = []
     for modulo_key, modulo_label in [
         ('SISTEMAS', 'SISTEMAS'),
@@ -94,12 +107,16 @@ def checklist_dia(request):
             tareas_modulo.append({
                 'id': tarea.id,
                 'nombre': tarea.nombre,
+                'icono': iconos_tareas[modulo_key][tarea.orden - 1]
+                    if 1 <= tarea.orden <= len(iconos_tareas[modulo_key])
+                    else 'tarea',
                 'completada': check.completada if check else False,
             })
 
         modulos.append({
             'codigo': modulo_key,
             'nombre': modulo_label,
+            'icono': iconos_modulos[modulo_key],
             'tareas': tareas_modulo,
         })
 

@@ -46,6 +46,23 @@ class ChecklistViewTests(TestCase):
         self.assertContains(response, "window.addEventListener('popstate'")
 
 
+    def test_icons_exist_for_every_module_and_task(self):
+        response = self.client.get(reverse('checklist:inicio'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [module['icono'] for module in response.context['modulos']],
+            ['sistemas', 'tienda', 'deposito'],
+        )
+        self.assertTrue(all(
+            task['icono']
+            for module in response.context['modulos']
+            for task in module['tareas']
+        ))
+        self.assertContains(response, 'class="module-icon"', count=3)
+        self.assertContains(response, 'class="task-icon"', count=17)
+        self.assertContains(response, 'id="icon-whatsapp"')
+        self.assertContains(response, 'id="icon-cajas"')
+
     def test_checklist_requires_login(self):
         self.client.logout()
 
