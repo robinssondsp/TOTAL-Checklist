@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.db.models import Count, Q
+from django.utils import timezone
 
 from .models import Task, TaskCheck
 
@@ -27,7 +28,7 @@ def dias_habiles_del_mes(anio, mes):
 
 @login_required
 def checklist_dia(request):
-    hoy = date.today()
+    hoy = timezone.localdate()
 
     fecha_str = request.GET.get('fecha')
     if fecha_str:
