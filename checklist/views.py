@@ -113,7 +113,14 @@ def checklist_dia(request):
                 'completada': check.completada if check else False,
             })
 
+        realizadas_modulo = sum(1 for item in tareas_modulo if item['completada'])
+        total_modulo = len(tareas_modulo)
+
         modulos.append({
+            'realizadas': realizadas_modulo,
+            'total': total_modulo,
+            'porcentaje': round(realizadas_modulo / total_modulo * 100, 1)
+                if total_modulo else 0,
             'codigo': modulo_key,
             'nombre': modulo_label,
             'icono': iconos_modulos[modulo_key],
