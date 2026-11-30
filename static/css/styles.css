@@ -232,6 +232,22 @@ a {
     transition: background-color 140ms ease, border-color 140ms ease;
 }
 
+.task-btn:disabled {
+    cursor: wait;
+    opacity: 0.75;
+}
+
+.network-error {
+    margin: 10px 0;
+    padding: 12px;
+    color: #8f2424;
+    background: #fff1f1;
+    border: 1px solid #e3b4b4;
+    border-radius: 11px;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
 .task-btn:hover {
     border-color: var(--total);
 }

@@ -88,19 +88,132 @@
             </form>
         </footer>
     </main>
+
     <script>
-        window.addEventListener('load', function () {
-            const barra = document.querySelector('.date-strip');
-            const diaSeleccionado = barra?.querySelector('.day-chip.active');
-            if (!barra || !diaSeleccionado) return;
+        (function () {
+            const mainSelector = 'main.app';
+            let pending = false;
 
-            const barraRect = barra.getBoundingClientRect();
-            const diaRect = diaSeleccionado.getBoundingClientRect();
-            const desplazamiento = diaRect.left - barraRect.left
-                - (barra.clientWidth - diaRect.width) / 2;
+            function centerCurrentDay() {
+                const barra = document.querySelector('.date-strip');
+                const diaSeleccionado = barra?.querySelector('.day-chip.active');
+                if (!barra || !diaSeleccionado) return;
 
-            barra.scrollLeft += desplazamiento;
-        });
+                const barraRect = barra.getBoundingClientRect();
+                const diaRect = diaSeleccionado.getBoundingClientRect();
+                const desplazamiento = diaRect.left - barraRect.left
+                    - (barra.clientWidth - diaRect.width) / 2;
+
+                barra.scrollLeft += desplazamiento;
+            }
+
+            function showError() {
+                let message = document.getElementById('checklist-network-error');
+                if (!message) {
+                    message = document.createElement('p');
+                    message.id = 'checklist-network-error';
+                    message.setAttribute('role', 'alert');
+                    message.className = 'network-error';
+                    document.querySelector('.date-toolbar')?.after(message);
+                }
+                if (message) {
+                    message.textContent = 'No se pudo confirmar la operación. Actualiza la página para comprobar el estado antes de intentarlo de nuevo.';
+                }
+            }
+
+            async function loadScreen(url, options = {}, selectedTaskId = null) {
+                const response = await fetch(url, {
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    ...options,
+                });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const html = await response.text();
+                const page = new DOMParser().parseFromString(html, 'text/html');
+                const next = page.querySelector(mainSelector);
+                if (!next || response.url.includes('/accounts/login/')) {
+                    window.location.assign(response.url);
+                    return false;
+                }
+
+                const current = document.querySelector(mainSelector);
+                if (!current) {
+                    window.location.assign(response.url);
+                    return false;
+                }
+                const previousScroll = document.querySelector('.date-strip')?.scrollLeft || 0;
+                current.innerHTML = next.innerHTML;
+                if (selectedTaskId !== null) {
+                    const strip = document.querySelector('.date-strip');
+                    if (strip) strip.scrollLeft = previousScroll;
+                    const forms = Array.from(document.querySelectorAll('form.task-row'));
+                    const updatedForm = forms.find(form => form.querySelector('[name="tarea_id"]')?.value === selectedTaskId);
+                    updatedForm?.querySelector('button')?.focus({preventScroll: true});
+                } else {
+                    centerCurrentDay();
+                }
+                return true;
+            }
+
+            document.addEventListener('click', async function (event) {
+                const link = event.target.closest('.date-strip a, .today-btn');
+                if (!link || event.defaultPrevented || event.button !== 0 ||
+                    event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+                    link.target || link.hasAttribute('download')) return;
+                event.preventDefault();
+                if (pending) return;
+                pending = true;
+                try {
+                    const url = new URL(link.href, window.location.href);
+                    if (await loadScreen(url.href)) {
+                        window.history.pushState({checklist: true}, '', url.pathname + url.search);
+                    }
+                } catch (error) {
+                    showError();
+                } finally {
+                    pending = false;
+                }
+            });
+
+            document.addEventListener('submit', async function (event) {
+                const form = event.target.closest('form.task-row');
+                if (!form) return;
+                event.preventDefault();
+                if (pending) return;
+                pending = true;
+                const button = form.querySelector('button[type="submit"]');
+                const selectedTaskId = form.querySelector('[name="tarea_id"]')?.value;
+                if (button) button.disabled = true;
+                try {
+                    await loadScreen(window.location.href, {
+                        method: 'POST',
+                        body: new FormData(form),
+                    }, selectedTaskId);
+                } catch (error) {
+                    if (button) button.disabled = false;
+                    showError();
+                } finally {
+                    pending = false;
+                }
+            });
+
+            window.addEventListener('popstate', async function () {
+                if (pending) {
+                    window.location.reload();
+                    return;
+                }
+                pending = true;
+                try {
+                    await loadScreen(window.location.href);
+                } catch (error) {
+                    window.location.reload();
+                } finally {
+                    pending = false;
+                }
+            });
+
+            window.addEventListener('load', centerCurrentDay);
+        })();
     </script>
 </body>
 </html>
