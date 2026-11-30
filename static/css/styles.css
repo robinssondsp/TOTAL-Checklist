@@ -430,6 +430,33 @@ a {
     color: var(--total);
 }
 
+.module-count {
+    margin-left: auto;
+    padding: 5px 9px;
+    border: 1px solid rgb(255 255 255 / 32%);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 14%);
+    color: white;
+    font-size: 0.79rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.module-progress {
+    height: 5px;
+    overflow: hidden;
+    background: #cbe4e2;
+}
+
+.module-progress-fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: #0d797e;
+    border-radius: 0 6px 6px 0;
+    transition: width 300ms ease-out;
+}
+
 .module-title {
     display: flex;
     align-items: center;
@@ -591,11 +618,107 @@ a {
     }
 }
 
+/* Movimientos discretos: solo aparecen en respuesta a una interacción. */
+@property --progress {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+}
+
+.kpi-donut {
+    transition: --progress 280ms ease-out;
+}
+
+.kpi-number-bump {
+    animation: kpi-pop 210ms ease-out;
+}
+
+@keyframes kpi-pop {
+    50% { transform: translateY(-2px) scale(1.06); }
+}
+
+.task-btn {
+    transition: transform 120ms ease-out, background-color 170ms ease-out,
+                border-color 170ms ease-out;
+}
+
+.task-btn:active:not(:disabled),
+.today-btn:active,
+.day-chip:active {
+    transform: scale(0.985);
+}
+
+.task-btn.done .box {
+    animation: tick-pop 190ms ease-out;
+}
+
+@keyframes tick-pop {
+    0% { transform: scale(0.82); }
+    68% { transform: scale(1.11); }
+    100% { transform: scale(1); }
+}
+
+.date-strip {
+    scroll-behavior: smooth;
+}
+
+.day-complete {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid #83c5bb;
+    border-radius: 13px;
+    background: linear-gradient(125deg, #e4f5ef, #f3fbf9);
+    color: #075c58;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.35;
+    box-shadow: 0 3px 11px rgb(0 111 115 / 8%);
+}
+
+.day-complete.is-hidden {
+    display: none;
+}
+
+.day-complete-icon {
+    display: grid;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border-radius: 50%;
+    background: #087a72;
+    color: white;
+    font-size: 1.15rem;
+}
+
+.day-complete.celebrate {
+    animation: complete-reveal 450ms ease-out both;
+}
+
+.day-complete.celebrate .day-complete-icon {
+    animation: complete-pop 500ms ease-out;
+}
+
+@keyframes complete-reveal {
+    0% { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes complete-pop {
+    0% { transform: scale(0.7); }
+    65% { transform: scale(1.16); }
+    100% { transform: scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
         scroll-behavior: auto !important;
         transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
     }
 }
