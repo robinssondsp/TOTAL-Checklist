@@ -780,3 +780,333 @@ a {
         animation-iteration-count: 1 !important;
     }
 }
+
+
+/* TOTAL V.1 | Industrial Pulse. Capa visual aislada de la lógica de negocio. */
+:root {
+    --total: #00a5ac;
+    --total-light: #20d6db;
+    --metal-light: #1c3038;
+    --metal: #3c535d;
+    --metal-dark: #61737b;
+    --text: #f0f9fa;
+    --muted: #b6c9ce;
+    --complete: #123f3e;
+}
+
+body {
+    color: var(--text);
+    background:
+        radial-gradient(ellipse at 16% 12%, rgb(8 145 151 / 26%), transparent 34%),
+        radial-gradient(ellipse at 88% 74%, rgb(17 177 179 / 17%), transparent 30%),
+        repeating-linear-gradient(135deg, rgb(255 255 255 / 2%) 0 1px, transparent 1px 9px),
+        linear-gradient(160deg, #09151d 0%, #172831 46%, #0b1921 100%);
+    background-attachment: fixed;
+}
+
+body::before {
+    background-image:
+        radial-gradient(circle at 12% 17%, rgb(32 214 219 / 75%) 0 2px, transparent 4px),
+        radial-gradient(circle at 82% 32%, rgb(32 214 219 / 70%) 0 1.5px, transparent 4px),
+        radial-gradient(circle at 18% 71%, rgb(32 214 219 / 75%) 0 2px, transparent 4.5px),
+        radial-gradient(circle at 78% 87%, rgb(32 214 219 / 65%) 0 2px, transparent 4px),
+        radial-gradient(circle at 44% 9%, rgb(32 214 219 / 70%) 0 1.5px, transparent 3.5px);
+    filter: drop-shadow(0 0 5px rgb(32 214 219 / 44%));
+}
+
+body::after {
+    background-image:
+        radial-gradient(circle at 92% 13%, rgb(230 246 248 / 87%) 0 2px, transparent 4px),
+        radial-gradient(circle at 9% 48%, rgb(230 246 248 / 85%) 0 1.5px, transparent 4px),
+        radial-gradient(circle at 66% 64%, rgb(230 246 248 / 78%) 0 2px, transparent 4px),
+        radial-gradient(circle at 35% 92%, rgb(230 246 248 / 75%) 0 1.5px, transparent 4px);
+}
+
+.topbar {
+    position: relative;
+    overflow: hidden;
+    padding: 24px 21px;
+    background:
+        repeating-linear-gradient(125deg, rgb(255 255 255 / 3%) 0 1px, transparent 1px 12px),
+        linear-gradient(125deg, #093e49 0%, #07626d 57%, #00979e 100%);
+    border: 1px solid rgb(39 230 233 / 45%);
+    border-left: 5px solid #38f0e5;
+    border-radius: 16px;
+    box-shadow: 0 15px 30px rgb(0 0 0 / 34%), inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+
+.topbar::after {
+    content: '';
+    position: absolute;
+    right: -40px;
+    bottom: -80px;
+    width: 170px;
+    height: 170px;
+    border: 1px solid rgb(211 255 255 / 12%);
+    border-radius: 50%;
+    box-shadow: 0 0 0 22px rgb(211 255 255 / 4%), 0 0 0 45px rgb(211 255 255 / 3%);
+    pointer-events: none;
+}
+
+.topbar .brand {
+    color: #fff;
+    text-shadow: 0 2px 13px rgb(0 20 23 / 40%);
+    letter-spacing: 0.09em;
+}
+
+.topbar .subtitle {
+    color: #e4ffff;
+}
+
+.topbar .month {
+    color: #b9ffff;
+    letter-spacing: 0.045em;
+}
+
+.header-logo-24g {
+    position: relative;
+    z-index: 1;
+    border-color: #bbffff;
+    box-shadow: 0 0 0 2px rgb(0 22 28 / 25%), 0 7px 20px rgb(0 0 0 / 28%);
+}
+
+.kpi {
+    background: linear-gradient(145deg, #213842 0%, #122630 100%);
+    border: 1px solid #3c6470;
+    border-top: 2px solid #24d4d3;
+    border-radius: 13px;
+    box-shadow: 0 10px 18px rgb(0 0 0 / 28%), inset 0 1px 0 rgb(255 255 255 / 5%);
+}
+
+.kpi-total {
+    background:
+        repeating-linear-gradient(135deg, rgb(53 231 221 / 5%) 0 2px, transparent 2px 11px),
+        linear-gradient(150deg, #234550, #102934);
+}
+
+.kpi-done {
+    background: linear-gradient(150deg, #153d3e, #102a33);
+}
+
+.kpi-pending {
+    background: linear-gradient(150deg, #303e48, #17272f);
+}
+
+.kpi-advance {
+    background: linear-gradient(150deg, #11454b, #102c35);
+    border-top-color: #4cf6e6;
+}
+
+.kpi-label {
+    color: #e1f2f5;
+    font-size: 0.82rem;
+    letter-spacing: 0.01em;
+}
+
+.kpi strong {
+    color: #ebffff;
+    text-shadow: 0 0 18px rgb(23 215 220 / 23%);
+}
+
+.kpi-footnote {
+    color: #bfd0d3;
+}
+
+.kpi-symbol,
+.kpi-pending .kpi-symbol {
+    color: #54eee7;
+    border-color: rgb(71 218 216 / 31%);
+    background: rgb(31 194 192 / 12%);
+}
+
+.kpi-advance .kpi-symbol {
+    background: #007b80;
+    color: #f4ffff;
+}
+
+.kpi-texture {
+    border-color: rgb(68 248 235 / 14%);
+    box-shadow: 0 0 0 16px rgb(68 248 235 / 5%);
+}
+
+.kpi-donut {
+    background: conic-gradient(#35ded4 var(--progress), #3c535b 0);
+}
+
+.kpi-donut::before {
+    background: #162d36;
+}
+
+.kpi-donut > span,
+.kpi-donut-large svg {
+    color: #efffff;
+}
+
+.kpi-progress-track {
+    background: #344d55;
+}
+
+.kpi-progress-fill {
+    background: linear-gradient(90deg, #a1b8bc, #f0ffff);
+}
+
+.date-toolbar-label {
+    color: #ecffff;
+    letter-spacing: 0.025em;
+}
+
+.today-btn {
+    background: linear-gradient(140deg, #08bec2, #007d85);
+    border-color: #43e9e2;
+    border-radius: 9px;
+    color: #fff;
+    box-shadow: 0 5px 14px rgb(0 0 0 / 32%);
+}
+
+.today-btn:hover {
+    background: linear-gradient(140deg, #31d5d5, #039ca3);
+}
+
+.day-chip {
+    color: #d7eff0;
+    background: linear-gradient(160deg, #1f343e, #14252f);
+    border: 1px solid #4b646e;
+    box-shadow: 0 4px 10px rgb(0 0 0 / 20%);
+}
+
+.day-chip.active {
+    color: #052c33;
+    background: linear-gradient(135deg, #51f5e8, #14b7c1);
+    border-color: #b1fffa;
+    box-shadow: 0 0 0 1px rgb(29 216 209 / 28%), 0 7px 16px rgb(0 0 0 / 30%);
+}
+
+.module {
+    background: #172b35;
+    border: 1px solid #41616c;
+    border-radius: 14px;
+    box-shadow: 0 10px 22px rgb(0 0 0 / 29%);
+}
+
+.module-title {
+    background:
+        repeating-linear-gradient(130deg, rgb(255 255 255 / 3%) 0 1px, transparent 1px 10px),
+        linear-gradient(100deg, #065d65, #008f95);
+    border-bottom: 1px solid rgb(153 250 244 / 25%);
+    color: #fff;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+}
+
+.module-count {
+    color: #fff;
+    border-color: rgb(190 255 251 / 40%);
+    background: rgb(0 24 28 / 23%);
+}
+
+.module-progress {
+    background: #30515a;
+}
+
+.module-progress-fill {
+    background: linear-gradient(90deg, #24c5bf, #a5fff4);
+    box-shadow: 0 0 8px rgb(73 236 227 / 35%);
+}
+
+.tasks {
+    padding: 12px;
+    background: #142630;
+}
+
+.task-btn {
+    color: #eef8fa;
+    background: linear-gradient(145deg, #2a404a, #20323c);
+    border: 1px solid #47616a;
+    border-left: 3px solid #6e9ba2;
+    border-radius: 10px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%), 0 3px 9px rgb(0 0 0 / 17%);
+}
+
+.task-btn:hover {
+    background: #2c4d56;
+    border-color: #2dd5d2;
+}
+
+.task-btn.done {
+    background: linear-gradient(130deg, #155448, #153b3a);
+    border-color: #2caa92;
+    border-left-color: #5cf1d0;
+}
+
+.task-btn.done .task-name {
+    color: #f0fffc;
+}
+
+.task-icon,
+.task-btn.done .task-icon {
+    color: #6fe9e5;
+    opacity: 1;
+}
+
+.box {
+    background: #152c36;
+    border-color: #74d8d7;
+    color: #fff;
+}
+
+.task-btn.done .box {
+    background: #00a59c;
+    border-color: #b4fff2;
+}
+
+.task-btn.is-saving::after {
+    border-color: rgb(87 238 223 / 24%);
+    border-top-color: #a6fff4;
+}
+
+.empty-state,
+.footer {
+    color: #bfccd0;
+}
+
+.logout-btn {
+    color: #fff;
+    border: 1px solid #46c7c6;
+    background: linear-gradient(135deg, #007d85, #00545e);
+}
+
+.day-complete {
+    color: #dbfff8;
+    border-color: #28aa9f;
+    background: linear-gradient(130deg, #14564f, #133139);
+    box-shadow: 0 8px 19px rgb(0 0 0 / 22%);
+}
+
+.day-complete-icon {
+    color: #073a35;
+    background: #91ffe9;
+}
+
+.network-error {
+    background: #4b262e;
+    color: #fff1f1;
+    border-color: #ef9ea7;
+}
+
+.today-btn:focus-visible,
+.day-chip:focus-visible,
+.task-btn:focus-visible,
+.logout-btn:focus-visible {
+    outline-color: #b6fff7;
+}
+
+@media (hover: hover) {
+    .kpi:hover {
+        border-color: #67f0e6;
+        transform: translateY(-2px);
+        box-shadow: 0 13px 24px rgb(0 0 0 / 32%), 0 0 20px rgb(18 205 199 / 12%);
+    }
+}
+
+.kpi {
+    transition: transform 170ms ease, border-color 170ms ease, box-shadow 170ms ease;
+}
