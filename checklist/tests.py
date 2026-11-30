@@ -69,6 +69,39 @@ class ChecklistViewTests(TestCase):
         self.assertFalse(check.completada)
         self.assertRedirects(second_response, url)
 
+    def test_ajax_task_toggle_returns_confirmed_state_and_kpis(self):
+        url = f'{reverse("checklist:inicio")}?fecha=2026-11-28'
+        headers = {'HTTP_X_REQUESTED_WITH': 'XMLHttpRequest'}
+
+        checked = self.client.post(url, {'tarea_id': self.task.id}, **headers)
+        self.assertEqual(checked.status_code, 200)
+        self.assertEqual(checked['Content-Type'], 'application/json')
+        self.assertEqual(checked.json(), {
+            'tarea_id': self.task.id,
+            'completada': True,
+            'total_tareas': 17,
+            'realizadas': 1,
+            'pendientes': 16,
+            'porcentaje': 5.9,
+        })
+
+        unchecked = self.client.post(url, {'tarea_id': self.task.id}, **headers)
+        self.assertEqual(unchecked.status_code, 200)
+        self.assertFalse(unchecked.json()['completada'])
+        self.assertEqual(unchecked.json()['realizadas'], 0)
+        self.assertEqual(unchecked.json()['pendientes'], 17)
+
+    def test_ajax_requires_login(self):
+        self.client.logout()
+        url = f'{reverse("checklist:inicio")}?fecha=2026-11-28'
+        response = self.client.post(
+            url,
+            {'tarea_id': self.task.id},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/accounts/login/', response.url)
+
     @patch('checklist.views.timezone.localdate', return_value=date(2026, 11, 30))
     def test_today_button_returns_to_local_today_from_another_date(self, mocked_today):
         selected_url = f"{reverse('checklist:inicio')}?fecha=2026-11-28"
