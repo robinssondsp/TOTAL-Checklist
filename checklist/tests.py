@@ -63,6 +63,31 @@ class ChecklistViewTests(TestCase):
         self.assertContains(response, 'id="icon-whatsapp"')
         self.assertContains(response, 'id="icon-cajas"')
 
+    @patch('checklist.views.timezone.localdate', return_value=date(2026, 11, 30))
+    def test_infographic_kpis_show_correct_counts_and_percentages(self, mocked_today):
+        tareas = Task.objects.filter(activo=True).order_by('id')[:8]
+        for tarea in tareas:
+            TaskCheck.objects.create(
+                tarea=tarea,
+                fecha=date(2026, 11, 30),
+                completada=True,
+                actualizado_por=self.user,
+            )
+
+        response = self.client.get(reverse('checklist:inicio'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['total_tareas'], 17)
+        self.assertEqual(response.context['realizadas'], 8)
+        self.assertEqual(response.context['pendientes'], 9)
+        self.assertEqual(response.context['porcentaje'], 47.1)
+        self.assertContains(response, 'class="kpi kpi-', count=4)
+        self.assertContains(response, 'data-ring="done"')
+        self.assertContains(response, 'data-ring="advance"')
+        self.assertContains(response, 'data-kpi="pending-bar"')
+        self.assertContains(response, 'style="--progress:47%;"', count=2)
+        self.assertContains(response, 'style="width:53%;"')
+        self.assertContains(response, "ring.style.setProperty('--progress', completedPct + '%');")
+
     def test_checklist_requires_login(self):
         self.client.logout()
 
