@@ -420,6 +420,13 @@
                 }
             });
 
+            // Evita mantener efectos ambientales activos en pestañas ocultas.
+            function syncBackgroundVisibility() {
+                document.body.classList.toggle('background-paused', document.hidden);
+            }
+            document.addEventListener('visibilitychange', syncBackgroundVisibility);
+            syncBackgroundVisibility();
+
             window.addEventListener('load', centerCurrentDay);
         })();
     </script>

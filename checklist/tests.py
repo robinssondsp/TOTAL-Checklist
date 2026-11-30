@@ -125,6 +125,21 @@ class ChecklistViewTests(TestCase):
         self.assertContains(response, 'updateCompletionBanner(result.realizadas')
         self.assertContains(response, "updateModuleProgress(form, completedBefore, completedNow)")
 
+    def test_background_particles_are_decorative_and_paused_when_hidden(self):
+        from pathlib import Path
+        from django.conf import settings
+
+        response = self.client.get(reverse('checklist:inicio'))
+        self.assertContains(response, "document.addEventListener('visibilitychange'")
+        self.assertContains(response, "'background-paused'")
+        css = (Path(settings.BASE_DIR) / 'static/css/styles.css').read_text(
+            encoding='utf-8'
+        )
+        self.assertIn('body::before,', css)
+        self.assertIn('body.background-paused::before', css)
+        self.assertIn('pointer-events: none;', css)
+        self.assertIn('prefers-reduced-motion: reduce', css)
+
     def test_checklist_requires_login(self):
         self.client.logout()
 
