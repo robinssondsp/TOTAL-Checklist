@@ -193,7 +193,7 @@ a {
 }
 
 .kpi-donut {
-    --progress: 0;
+    --progress: 0%;
     position: relative;
     display: grid;
     width: 68px;
@@ -201,7 +201,7 @@ a {
     flex: 0 0 68px;
     place-items: center;
     border-radius: 50%;
-    background: conic-gradient(var(--total) calc(var(--progress) * 1%), #dce7e7 0);
+    background: conic-gradient(var(--total) var(--progress), #dce7e7 0);
     transition: background 180ms ease;
 }
 
