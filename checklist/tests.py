@@ -36,6 +36,8 @@ class ChecklistViewTests(TestCase):
         )
         self.assertContains(response, 'css/styles.css')
         self.assertContains(response, 'PASO DE LA ARENA')
+        self.assertContains(response, "barra.querySelector('.day-chip.active')")
+        self.assertContains(response, 'barra.scrollLeft += desplazamiento;')
 
     def test_checklist_requires_login(self):
         self.client.logout()
