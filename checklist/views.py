@@ -2,9 +2,10 @@ from datetime import date, timedelta
 from calendar import monthrange
 
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.db.models import Count, Q
+from django.http import JsonResponse
 from django.utils import timezone
 
 from .models import Task, TaskCheck
@@ -45,7 +46,7 @@ def checklist_dia(request):
     if request.method == 'POST':
         tarea_id = request.POST.get('tarea_id')
         if tarea_id:
-            tarea = Task.objects.get(id=tarea_id, activo=True)
+            tarea = get_object_or_404(Task, id=tarea_id, activo=True)
             check, created = TaskCheck.objects.get_or_create(
                 tarea=tarea,
                 fecha=fecha_actual,
@@ -59,6 +60,20 @@ def checklist_dia(request):
                 check.completada = not check.completada
                 check.actualizado_por = request.user
                 check.save()
+
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                total = Task.objects.filter(activo=True).count()
+                realizadas = TaskCheck.objects.filter(
+                    fecha=fecha_actual, completada=True, tarea__activo=True
+                ).count()
+                return JsonResponse({
+                    'tarea_id': tarea.id,
+                    'completada': check.completada,
+                    'total_tareas': total,
+                    'realizadas': realizadas,
+                    'pendientes': total - realizadas,
+                    'porcentaje': round(realizadas / total * 100, 1) if total else 0,
+                })
 
         return redirect(f"{reverse('checklist:inicio')}?fecha={fecha_actual.isoformat()}")
 
