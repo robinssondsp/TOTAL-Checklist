@@ -45,7 +45,7 @@
                 </div>
                 <div class="kpi-body">
                     <div class="kpi-figure"><strong>{{ realizadas }}</strong><span class="kpi-footnote">Completadas</span></div>
-                    <div class="kpi-donut" data-ring="done" style="--progress:{% widthratio realizadas total_tareas 100 %};" aria-hidden="true">
+                    <div class="kpi-donut" data-ring="done" style="--progress:{% widthratio realizadas total_tareas 100 %}%;" aria-hidden="true">
                         <span data-kpi="done-pct">{% widthratio realizadas total_tareas 100 %}%</span>
                     </div>
                 </div>
@@ -74,7 +74,7 @@
                 </div>
                 <div class="kpi-body">
                     <div class="kpi-figure"><strong>{{ porcentaje }}%</strong><span class="kpi-footnote">Progreso general</span></div>
-                    <div class="kpi-donut kpi-donut-large" data-ring="advance" style="--progress:{% widthratio realizadas total_tareas 100 %};" aria-hidden="true">
+                    <div class="kpi-donut kpi-donut-large" data-ring="advance" style="--progress:{% widthratio realizadas total_tareas 100 %}%;" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 13l5 5L20 6"/></svg>
                     </div>
                 </div>
@@ -246,7 +246,7 @@
                 summary.querySelector('[data-kpi="pending-pct"]').textContent = formatPct(pendingPct);
                 summary.querySelector('[data-kpi="pending-bar"]').style.width = pendingPct + '%';
                 summary.querySelectorAll('[data-ring]').forEach(ring => {
-                    ring.style.setProperty('--progress', completedPct);
+                    ring.style.setProperty('--progress', completedPct + '%');
                 });
             }
 
