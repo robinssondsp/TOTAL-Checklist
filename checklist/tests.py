@@ -36,6 +36,8 @@ class ChecklistViewTests(TestCase):
         )
         self.assertContains(response, 'css/styles.css')
         self.assertContains(response, 'PASO DE LA ARENA')
+        self.assertContains(response, 'class="header-logo-24g"')
+        self.assertContains(response, 'alt="Logo 24g"')
         self.assertContains(response, "barra.querySelector('.day-chip.active')")
         self.assertContains(response, 'barra.scrollLeft += desplazamiento;')
         self.assertContains(response, "fetch(url, {")
