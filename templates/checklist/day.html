@@ -81,6 +81,12 @@
             </article>
         </section>
 
+        <div class="day-complete{% if pendientes != 0 or total_tareas == 0 %} is-hidden{% endif %}"
+             role="status" aria-live="polite" aria-atomic="true">
+            <span class="day-complete-icon" aria-hidden="true">✓</span>
+            <span>¡Jornada completada! Todas las tareas están realizadas.</span>
+        </div>
+
         <div class="date-toolbar">
             <span class="date-toolbar-label">Seleccionar fecha</span>
             <a href="{% url 'checklist:inicio' %}"
@@ -125,7 +131,14 @@
                 <h2 class="module-title" id="module-{{ modulo.codigo }}">
                     <svg class="module-icon" aria-hidden="true" focusable="false"><use href="#icon-{{ modulo.icono }}"></use></svg>
                     <span>{{ modulo.nombre }}</span>
+                    <span class="module-count" aria-label="{{ modulo.realizadas }} de {{ modulo.total }} tareas realizadas">{{ modulo.realizadas }}/{{ modulo.total }}</span>
                 </h2>
+                <div class="module-progress" role="progressbar"
+                     aria-label="Progreso de {{ modulo.nombre }}"
+                     aria-valuemin="0" aria-valuemax="{{ modulo.total }}"
+                     aria-valuenow="{{ modulo.realizadas }}">
+                    <span class="module-progress-fill" style="width:{{ modulo.porcentaje|stringformat:'f' }}%;"></span>
+                </div>
                 <div class="tasks">
                     {% for tarea in modulo.tareas %}
                         <form method="post" class="task-row">
@@ -162,7 +175,7 @@
             const mainSelector = 'main.app';
             let pending = false;
 
-            function centerCurrentDay() {
+            function centerCurrentDay(animate = false) {
                 const barra = document.querySelector('.date-strip');
                 const diaSeleccionado = barra?.querySelector('.day-chip.active');
                 if (!barra || !diaSeleccionado) return;
@@ -172,7 +185,11 @@
                 const desplazamiento = diaRect.left - barraRect.left
                     - (barra.clientWidth - diaRect.width) / 2;
 
-                barra.scrollLeft += desplazamiento;
+                if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    barra.scrollTo({left: barra.scrollLeft + desplazamiento, behavior: 'smooth'});
+                } else {
+                    barra.scrollLeft += desplazamiento;
+                }
             }
 
             function showError() {
@@ -218,7 +235,7 @@
                     const updatedForm = forms.find(form => form.querySelector('[name="tarea_id"]')?.value === selectedTaskId);
                     updatedForm?.querySelector('button')?.focus({preventScroll: true});
                 } else {
-                    centerCurrentDay();
+                    centerCurrentDay(true);
                 }
                 return true;
             }
@@ -248,6 +265,38 @@
                 summary.querySelectorAll('[data-ring]').forEach(ring => {
                     ring.style.setProperty('--progress', completedPct + '%');
                 });
+            }
+
+            function updateModuleProgress(form, wasDone, isDone) {
+                if (wasDone === isDone) return;
+                const module = form.closest('.module');
+                if (!module) return;
+                const count = module.querySelector('.module-count');
+                const bar = module.querySelector('.module-progress');
+                const fill = module.querySelector('.module-progress-fill');
+                if (!count || !bar || !fill) return;
+                const total = module.querySelectorAll('form.task-row').length;
+                const completed = module.querySelectorAll('.task-btn.done').length;
+                count.textContent = completed + '/' + total;
+                count.setAttribute('aria-label', completed + ' de ' + total + ' tareas realizadas');
+                bar.setAttribute('aria-valuenow', completed);
+                bar.setAttribute('aria-valuemax', total);
+                fill.style.width = (total ? completed / total * 100 : 0) + '%';
+            }
+
+            function updateCompletionBanner(completed, total, celebrate = false) {
+                const banner = document.querySelector('.day-complete');
+                if (!banner) return;
+                const allDone = total > 0 && completed === total;
+                const wasHidden = banner.classList.contains('is-hidden');
+                banner.classList.toggle('is-hidden', !allDone);
+                banner.classList.remove('celebrate');
+                if (allDone && wasHidden && celebrate &&
+                    !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    // Force a new animation only on successful completion of the final task.
+                    void banner.offsetWidth;
+                    banner.classList.add('celebrate');
+                }
             }
 
             document.addEventListener('click', async function (event) {
@@ -294,6 +343,7 @@
 
                 // Feedback inmediato; la respuesta del servidor confirma el estado final.
                 button.classList.toggle('done', completedNow);
+                updateModuleProgress(form, completedBefore, completedNow);
                 button.setAttribute('aria-pressed', String(completedNow));
                 if (box) box.textContent = completedNow ? '✓' : '';
                 updateSummary(nextCount, Math.max(0, total - nextCount),
@@ -317,17 +367,23 @@
                     if (!response.ok) throw new Error('HTTP ' + response.status);
                     const result = await response.json();
                     if (typeof result.completada !== 'boolean') throw new Error('Respuesta no válida');
+                    const predictedState = button.classList.contains('done');
                     button.classList.toggle('done', result.completada);
+                    updateModuleProgress(form, predictedState, result.completada);
                     button.setAttribute('aria-pressed', String(result.completada));
                     if (box) box.textContent = result.completada ? '✓' : '';
                     updateSummary(result.realizadas, result.pendientes, result.porcentaje);
+                    updateCompletionBanner(result.realizadas, result.total_tareas, true);
                 } catch (error) {
                     // No reintentar automáticamente un POST: podría invertir otra vez la tarea.
+                    const displayedState = button.classList.contains('done');
                     button.classList.toggle('done', completedBefore);
+                    updateModuleProgress(form, displayedState, completedBefore);
                     button.setAttribute('aria-pressed', String(completedBefore));
                     if (box) box.textContent = completedBefore ? '✓' : '';
                     updateSummary(Number(previousSummary[1]) || 0,
                         Number(previousSummary[2]) || 0, previousPercentage);
+                    updateCompletionBanner(Number(previousSummary[1]) || 0, total);
                     showError();
                 } finally {
                     button.classList.remove('is-saving');
