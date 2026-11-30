@@ -32,12 +32,64 @@ body {
     font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Partículas ambientales puramente decorativas, sin canvas ni dependencias. */
+body {
+    isolation: isolate;
+}
+
+body::before,
+body::after {
+    content: '';
+    position: fixed;
+    inset: -24px;
+    z-index: 0;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    will-change: transform;
+}
+
+body::before {
+    background-image:
+        radial-gradient(circle at 12% 17%, rgb(0 111 115 / 20%) 0 1.5px, transparent 3px),
+        radial-gradient(circle at 82% 32%, rgb(0 111 115 / 18%) 0 1px, transparent 3px),
+        radial-gradient(circle at 18% 71%, rgb(0 111 115 / 16%) 0 2px, transparent 4px),
+        radial-gradient(circle at 78% 87%, rgb(0 111 115 / 19%) 0 1.5px, transparent 3.5px),
+        radial-gradient(circle at 44% 9%, rgb(0 111 115 / 13%) 0 1px, transparent 3px);
+    animation: particles-drift-a 36s ease-in-out infinite alternate;
+}
+
+body::after {
+    background-image:
+        radial-gradient(circle at 92% 13%, rgb(255 255 255 / 90%) 0 2px, transparent 4px),
+        radial-gradient(circle at 9% 48%, rgb(255 255 255 / 90%) 0 1.5px, transparent 4px),
+        radial-gradient(circle at 66% 64%, rgb(255 255 255 / 85%) 0 2px, transparent 4px),
+        radial-gradient(circle at 35% 92%, rgb(255 255 255 / 80%) 0 1.5px, transparent 4px);
+    animation: particles-drift-b 44s ease-in-out infinite alternate;
+}
+
+@keyframes particles-drift-a {
+    from { transform: translate3d(-7px, 11px, 0); }
+    to { transform: translate3d(10px, -11px, 0); }
+}
+
+@keyframes particles-drift-b {
+    from { transform: translate3d(8px, -10px, 0); }
+    to { transform: translate3d(-9px, 12px, 0); }
+}
+
+body.background-paused::before,
+body.background-paused::after {
+    animation-play-state: paused;
+}
+
 button,
 a {
     -webkit-tap-highlight-color: transparent;
 }
 
 .app {
+    position: relative;
+    z-index: 1;
     width: min(100%, 560px);
     min-height: 100vh;
     margin: 0 auto;
@@ -713,6 +765,12 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    body::before,
+    body::after {
+        animation: none !important;
+        will-change: auto;
+    }
+
     *,
     *::before,
     *::after {
