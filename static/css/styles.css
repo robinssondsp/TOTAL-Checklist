@@ -209,7 +209,37 @@ a {
     box-shadow: 0 5px 14px rgb(32 54 58 / 9%);
 }
 
+.icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.module-icon {
+    width: 25px;
+    height: 25px;
+    flex: 0 0 25px;
+    color: var(--white);
+}
+
+.task-icon {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    color: var(--total);
+    opacity: 0.93;
+}
+
+.task-btn.done .task-icon {
+    color: var(--total);
+}
+
 .module-title {
+    display: flex;
+    align-items: center;
+    gap: 11px;
     margin: 0;
     padding: 14px 16px;
     color: var(--white);
