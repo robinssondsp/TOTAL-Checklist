@@ -266,6 +266,31 @@ class ChecklistViewTests(TestCase):
         self.assertEqual(response.context['fecha_actual'], date(2026, 11, 30))
 
 
+    def test_login_has_processing_indicator_without_changing_post_action(self):
+        self.client.logout()
+        response = self.client.get(reverse('login'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="login-form"')
+        self.assertContains(response, 'class="login-spinner"')
+        self.assertContains(response, 'Ingresando…')
+        self.assertContains(response, "form.addEventListener('submit'")
+        self.assertContains(response, "window.addEventListener('pageshow', resetLogin)")
+        self.assertContains(response, 'name="username"')
+        self.assertContains(response, 'name="password"')
+
+    def test_login_rejects_invalid_password_and_keeps_form_available(self):
+        self.client.logout()
+        response = self.client.post(reverse('login'), {
+            'username': 'encargado',
+            'password': 'incorrecta',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="login-submit"')
+        self.assertContains(response, 'class="login-spinner"')
+        self.assertFalse(response.wsgi_request.user.is_authenticated)
+
+
+
 class BusinessDayTests(TestCase):
     def test_month_days_include_monday_through_saturday_but_not_sunday(self):
         days = dias_habiles_del_mes(2026, 11)
