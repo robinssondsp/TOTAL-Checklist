@@ -28,25 +28,33 @@ class Command(BaseCommand):
             ('DEPOSITO', 'Cajas vacías', 5),
         ]
 
-        creadas = 0
-        actualizadas = 0
+        # Una consulta de lectura y escrituras solo ante cambios reales.
+        # Evita 17 UPDATE innecesarios en cada arranque del servicio.
+        existentes = {
+            (tarea.modulo, tarea.nombre): tarea
+            for tarea in Task.objects.all()
+        }
+        nuevas = []
+        modificadas = []
 
         for modulo, nombre, orden in tareas:
-            obj, created = Task.objects.update_or_create(
-                modulo=modulo,
-                nombre=nombre,
-                defaults={
-                    'orden': orden,
-                    'activo': True,
-                }
-            )
-            if created:
-                creadas += 1
-            else:
-                actualizadas += 1
+            actual = existentes.get((modulo, nombre))
+            if actual is None:
+                nuevas.append(Task(modulo=modulo, nombre=nombre,
+                                   orden=orden, activo=True))
+            elif actual.orden != orden or not actual.activo:
+                actual.orden = orden
+                actual.activo = True
+                modificadas.append(actual)
+
+        if nuevas:
+            Task.objects.bulk_create(nuevas)
+        if modificadas:
+            Task.objects.bulk_update(modificadas, ['orden', 'activo'])
 
         self.stdout.write(
             self.style.SUCCESS(
-                f'Tareas cargadas. Creadas: {creadas} | Actualizadas: {actualizadas}'
+                f'Tareas cargadas. Creadas: {len(nuevas)} | '
+                f'Actualizadas: {len(modificadas)}'
             )
         )
