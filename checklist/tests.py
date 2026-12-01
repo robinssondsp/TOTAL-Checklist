@@ -145,8 +145,8 @@ class ChecklistViewTests(TestCase):
         from django.conf import settings
 
         response = self.client.get(reverse('checklist:inicio'))
-        self.assertContains(response, 'content="#0b1921"')
-        self.assertContains(response, '?v=industrial-1')
+        self.assertContains(response, 'content="#0b6f73"')
+        self.assertContains(response, '?v=corporativo-2')
         self.assertContains(response, 'class="task-row"', count=17)
         self.assertContains(response, 'class="kpi kpi-', count=4)
         self.assertContains(response, 'class="module-title"', count=3)
@@ -154,6 +154,8 @@ class ChecklistViewTests(TestCase):
             encoding='utf-8'
         )
         self.assertIn('TOTAL V.1 | Industrial Pulse', css)
+        self.assertIn('background: linear-gradient(180deg, #0b6f73 0%, #dfe5e7 100%)', css)
+        self.assertIn('date-toolbar-label', css)
         self.assertIn('.task-btn.done', css)
         self.assertIn('body.background-paused::before', css)
         self.assertIn('prefers-reduced-motion: reduce', css)
