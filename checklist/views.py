@@ -4,7 +4,6 @@ from calendar import monthrange
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
-from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.utils import timezone
 
@@ -77,10 +76,15 @@ def checklist_dia(request):
 
         return redirect(f"{reverse('checklist:inicio')}?fecha={fecha_actual.isoformat()}")
 
-    tareas = Task.objects.filter(activo=True).order_by('modulo', 'orden', 'nombre')
-
-    checks = TaskCheck.objects.filter(fecha=fecha_actual)
-    checks_map = {c.tarea_id: c for c in checks}
+    # Materializar una sola vez las tareas y los estados del día.
+    # Reduce las consultas remotas a Aiven para una carga más rápida.
+    tareas = list(Task.objects.filter(activo=True).order_by('modulo', 'orden', 'nombre'))
+    checks_map = {
+        check.tarea_id: check
+        for check in TaskCheck.objects.filter(
+            fecha=fecha_actual, tarea__activo=True
+        )
+    }
 
     # Iconos visuales definidos por módulo y orden; no se guardan en la base.
     iconos_tareas = {
@@ -102,7 +106,9 @@ def checklist_dia(request):
         ('DEPOSITO', 'DEPÓSITO'),
     ]:
         tareas_modulo = []
-        for tarea in tareas.filter(modulo=modulo_key):
+        for tarea in tareas:
+            if tarea.modulo != modulo_key:
+                continue
             check = checks_map.get(tarea.id)
             tareas_modulo.append({
                 'id': tarea.id,
@@ -129,13 +135,8 @@ def checklist_dia(request):
 
     dias_mes = dias_habiles_del_mes(fecha_actual.year, fecha_actual.month)
 
-    resumen = TaskCheck.objects.filter(fecha=fecha_actual).aggregate(
-        total=Count('id'),
-        realizadas=Count('id', filter=Q(completada=True)),
-    )
-
-    total_tareas = Task.objects.filter(activo=True).count()
-    realizadas = TaskCheck.objects.filter(fecha=fecha_actual, completada=True).count()
+    total_tareas = len(tareas)
+    realizadas = sum(1 for check in checks_map.values() if check.completada)
     pendientes = total_tareas - realizadas
     porcentaje = round((realizadas / total_tareas) * 100, 1) if total_tareas else 0
 

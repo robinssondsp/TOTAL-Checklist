@@ -158,6 +158,35 @@ class ChecklistViewTests(TestCase):
         self.assertIn('body.background-paused::before', css)
         self.assertIn('prefers-reduced-motion: reduce', css)
 
+    def test_seed_tasks_is_idempotent_and_keeps_existing_checks(self):
+        selected = self.task
+        selected_id = selected.pk
+        TaskCheck.objects.create(
+            tarea=selected,
+            fecha=date(2026, 11, 28),
+            completada=True,
+            actualizado_por=self.user,
+        )
+        output = StringIO()
+        call_command('seed_tasks', stdout=output)
+        self.assertEqual(Task.objects.filter(activo=True).count(), 17)
+        self.assertEqual(Task.objects.get(pk=selected_id).nombre, 'Estado de WhatsApp')
+        self.assertTrue(TaskCheck.objects.get(tarea_id=selected_id).completada)
+        self.assertIn('Creadas: 0 | Actualizadas: 0', output.getvalue())
+
+    @patch('checklist.views.timezone.localdate', return_value=date(2026, 11, 30))
+    def test_kpis_ignore_inactive_task_checks(self, mocked_today):
+        inactive = Task.objects.create(modulo='SISTEMAS', nombre='Prueba inactiva',
+                                       orden=99, activo=False)
+        TaskCheck.objects.create(
+            tarea=inactive, fecha=date(2026, 11, 30),
+            completada=True, actualizado_por=self.user
+        )
+        response = self.client.get(reverse('checklist:inicio'))
+        self.assertEqual(response.context['total_tareas'], 17)
+        self.assertEqual(response.context['realizadas'], 0)
+        self.assertEqual(response.context['pendientes'], 17)
+
     def test_checklist_requires_login(self):
         self.client.logout()
 
