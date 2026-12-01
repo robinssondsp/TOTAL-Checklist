@@ -148,5 +148,7 @@ def checklist_dia(request):
         'realizadas': realizadas,
         'pendientes': pendientes,
         'porcentaje': porcentaje,
+        # Navegación interna: devolver solo <main>, sin repetir CSS ni JavaScript.
+        'fragment': request.headers.get('X-Requested-With') == 'XMLHttpRequest',
     }
     return render(request, 'checklist/day.html', contexto)
