@@ -1110,3 +1110,34 @@ body::after {
 .kpi {
     transition: transform 170ms ease, border-color 170ms ease, box-shadow 170ms ease;
 }
+
+/* Fondo corporativo: el mismo degradado de la pantalla de ingreso.
+   Se mantienen los paneles industriales, la estructura y la lógica. */
+body {
+    color: #20363a;
+    background: linear-gradient(180deg, #0b6f73 0%, #dfe5e7 100%);
+    background-attachment: fixed;
+}
+
+/* Lectura segura de los textos ubicados fuera de paneles. */
+.date-toolbar-label {
+    color: #123f42;
+    background: rgb(246 251 250 / 88%);
+    border-radius: 8px;
+    padding: 6px 9px;
+}
+
+.footer {
+    color: #173b3f;
+    font-weight: 700;
+}
+
+/* Las partículas siguen presentes, sin aspecto de neón sobre fondo claro. */
+body::before {
+    filter: none;
+    opacity: 0.35;
+}
+
+body::after {
+    opacity: 0.55;
+}
