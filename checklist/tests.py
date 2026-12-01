@@ -46,6 +46,37 @@ class ChecklistViewTests(TestCase):
         self.assertContains(response, "window.addEventListener('popstate'")
 
 
+    def test_ajax_navigation_returns_only_checklist_fragment(self):
+        response = self.client.get(
+            reverse('checklist:inicio'),
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<main class="app">')
+        self.assertContains(response, 'class="task-row"', count=17)
+        self.assertNotContains(response, '<!DOCTYPE html>')
+        self.assertNotContains(response, '<script>')
+        self.assertNotContains(response, '<link rel="stylesheet"')
+        self.assertNotContains(response, 'window.addEventListener')
+        full_page = self.client.get(reverse('checklist:inicio'))
+        self.assertContains(full_page, '<!DOCTYPE html>')
+        self.assertContains(full_page, "headers: {'X-Requested-With': 'XMLHttpRequest'}")
+
+    def test_mobile_response_supports_gzip_compression(self):
+        import gzip
+
+        response = self.client.get(
+            reverse('checklist:inicio'),
+            HTTP_ACCEPT_ENCODING='gzip',
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Encoding'], 'gzip')
+        self.assertIn('Accept-Encoding', response.get('Vary', ''))
+        html = gzip.decompress(response.content).decode('utf-8')
+        self.assertIn('TOTAL Checklist', html)
+        self.assertIn('class="task-row"', html)
+        self.assertIn('class="kpi kpi-', html)
+
     def test_icons_exist_for_every_module_and_task(self):
         response = self.client.get(reverse('checklist:inicio'))
         self.assertEqual(response.status_code, 200)
