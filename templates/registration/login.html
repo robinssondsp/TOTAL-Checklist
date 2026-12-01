@@ -51,6 +51,49 @@
             font-weight:bold;
             cursor:pointer;
         }
+        .login-submit{
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            gap:10px;
+            min-height:50px;
+            transition:background-color 150ms ease, transform 120ms ease;
+        }
+        .login-submit:active:not(:disabled){
+            transform:scale(.99);
+        }
+        .login-submit:disabled{
+            cursor:progress;
+            opacity:.87;
+        }
+        .login-spinner{
+            display:none;
+            width:19px;
+            height:19px;
+            flex:none;
+            border:2px solid rgba(255,255,255,.32);
+            border-top-color:#fff;
+            border-radius:50%;
+            animation:login-spin .7s linear infinite;
+        }
+        .login-submit.is-loading .login-spinner{
+            display:inline-block;
+        }
+        @keyframes login-spin{
+            to{transform:rotate(360deg);}
+        }
+        .login-status{
+            min-height:1.4em;
+            margin:10px 0 0;
+            color:#315e62;
+            text-align:center;
+            font-size:13px;
+            font-weight:600;
+        }
+        @media (prefers-reduced-motion:reduce){
+            .login-spinner{animation:none;border-color:#fff;border-top-color:transparent;}
+            .login-submit{transition:none;}
+        }
         .errorlist{
             color:#b00020;
             padding-left:18px;
@@ -62,11 +105,51 @@
         <h1>TOTAL Checklist</h1>
         <p>Paso de la Arena</p>
 
-        <form method="post">
+        <form method="post" id="login-form">
             {% csrf_token %}
             {{ form.as_p }}
-            <button type="submit">Ingresar</button>
+            <button type="submit" class="login-submit" id="login-submit">
+                <span class="login-spinner" aria-hidden="true"></span>
+                <span class="login-button-label">Ingresar</span>
+            </button>
+            <p class="login-status" id="login-status" role="status" aria-live="polite"></p>
         </form>
     </div>
+    <script>
+        (function () {
+            const form = document.getElementById('login-form');
+            const button = document.getElementById('login-submit');
+            const label = button.querySelector('.login-button-label');
+            const status = document.getElementById('login-status');
+            let submitting = false;
+
+            function resetLogin() {
+                submitting = false;
+                button.disabled = false;
+                button.classList.remove('is-loading');
+                button.removeAttribute('aria-busy');
+                label.textContent = 'Ingresar';
+                status.textContent = '';
+            }
+
+            form.addEventListener('submit', function (event) {
+                if (submitting) {
+                    event.preventDefault();
+                    return;
+                }
+                // Mantener la validación nativa y el POST normal de Django.
+                if (!form.checkValidity()) return;
+                submitting = true;
+                button.disabled = true;
+                button.classList.add('is-loading');
+                button.setAttribute('aria-busy', 'true');
+                label.textContent = 'Ingresando…';
+                status.textContent = 'Verificando acceso…';
+            });
+
+            // Al volver con el botón Atrás, el formulario debe seguir utilizable.
+            window.addEventListener('pageshow', resetLogin);
+        })();
+    </script>
 </body>
 </html>
