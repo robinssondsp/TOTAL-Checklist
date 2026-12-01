@@ -146,7 +146,7 @@ class ChecklistViewTests(TestCase):
 
         response = self.client.get(reverse('checklist:inicio'))
         self.assertContains(response, 'content="#0b6f73"')
-        self.assertContains(response, '?v=corporativo-2')
+        self.assertContains(response, '?v=corporativo-3')
         self.assertContains(response, 'class="task-row"', count=17)
         self.assertContains(response, 'class="kpi kpi-', count=4)
         self.assertContains(response, 'class="module-title"', count=3)
@@ -155,6 +155,11 @@ class ChecklistViewTests(TestCase):
         )
         self.assertIn('TOTAL V.1 | Industrial Pulse', css)
         self.assertIn('background: linear-gradient(180deg, #0b6f73 0%, #dfe5e7 100%)', css)
+        self.assertIn('TOTAL V.1 | Tema corporativo claro', css)
+        self.assertIn('linear-gradient(145deg, #ffffff, #e9f4f3)', css)
+        self.assertIn('linear-gradient(145deg, #ffffff, #f1f7f7)', css)
+        self.assertIn('background: linear-gradient(160deg, #ffffff, #edf5f5)', css)
+
         self.assertIn('date-toolbar-label', css)
         self.assertIn('.task-btn.done', css)
         self.assertIn('body.background-paused::before', css)

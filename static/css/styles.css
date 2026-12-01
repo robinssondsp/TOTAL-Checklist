@@ -1141,3 +1141,184 @@ body::before {
 body::after {
     opacity: 0.55;
 }
+
+
+/* TOTAL V.1 | Tema corporativo claro en tarjetas, módulos y tareas.
+   Sin negro ni superficies oscuras; preserva los estados y animaciones. */
+:root {
+    --total: #0b6f73;
+    --total-light: #0e979a;
+    --metal-light: #f4f8f8;
+    --metal: #d5e3e3;
+    --metal-dark: #a7c5c5;
+    --text: #214347;
+    --muted: #577277;
+    --complete: #dff4ee;
+}
+
+.kpi {
+    color: #214347;
+    background: linear-gradient(145deg, #ffffff, #e9f4f3);
+    border: 1px solid #b7d6d6;
+    border-top: 3px solid #0b9699;
+    box-shadow: 0 5px 15px rgb(7 81 85 / 13%), inset 0 1px 0 #ffffff;
+}
+.kpi-total {
+    background:
+        repeating-linear-gradient(135deg, rgb(11 111 115 / 4%) 0 2px, transparent 2px 12px),
+        linear-gradient(145deg, #ffffff, #e9f4f3);
+}
+.kpi-done {
+    background: linear-gradient(145deg, #ffffff, #e2f6ef);
+}
+.kpi-pending {
+    background: linear-gradient(145deg, #ffffff, #edf1f3);
+}
+.kpi-advance {
+    background: linear-gradient(145deg, #ffffff, #dbf3f2);
+    border-top-color: #0b777a;
+}
+.kpi-label {
+    color: #3d6368;
+}
+.kpi strong {
+    color: #0b6f73;
+    text-shadow: none;
+}
+.kpi-footnote {
+    color: #557579;
+}
+.kpi-symbol,
+.kpi-pending .kpi-symbol {
+    color: #0b6f73;
+    border: 1px solid #b5d7d6;
+    background: #e0f1ef;
+}
+.kpi-advance .kpi-symbol {
+    color: #ffffff;
+    background: #0b6f73;
+}
+.kpi-texture {
+    border-color: rgb(11 111 115 / 11%);
+    box-shadow: 0 0 0 16px rgb(11 111 115 / 4%);
+}
+.kpi-donut {
+    background: conic-gradient(#0b9998 var(--progress), #d3e6e5 0);
+}
+.kpi-donut::before {
+    background: #ffffff;
+}
+.kpi-donut > span,
+.kpi-donut-large svg {
+    color: #0b6f73;
+}
+.kpi-progress-track {
+    background: #d9e5e7;
+}
+.kpi-progress-fill {
+    background: linear-gradient(90deg, #648c91, #0b878a);
+}
+.day-chip {
+    color: #0b6f73;
+    background: linear-gradient(145deg, #ffffff, #eaf3f3);
+    border-color: #bed5d6;
+    box-shadow: 0 3px 9px rgb(7 81 85 / 13%);
+}
+.day-chip.active {
+    color: #ffffff;
+    background: linear-gradient(135deg, #0b6f73, #0e999b);
+    border-color: #087277;
+    box-shadow: 0 4px 12px rgb(7 81 85 / 20%);
+}
+.module {
+    background: #ffffff;
+    border: 1px solid #bad7d7;
+    box-shadow: 0 7px 17px rgb(7 81 85 / 15%);
+}
+.module-title {
+    color: #ffffff;
+    background:
+        repeating-linear-gradient(125deg, rgb(255 255 255 / 5%) 0 1px, transparent 1px 11px),
+        linear-gradient(105deg, #0b6f73, #13a3a4);
+    border-bottom-color: #b8e8e5;
+    text-shadow: none;
+}
+.module-count {
+    color: #ffffff;
+    border-color: rgb(255 255 255 / 55%);
+    background: rgb(255 255 255 / 17%);
+}
+.module-progress {
+    background: #d4e6e5;
+}
+.module-progress-fill {
+    background: linear-gradient(90deg, #0b777b, #16b7ab);
+    box-shadow: none;
+}
+.tasks {
+    background: linear-gradient(160deg, #ffffff, #edf5f5);
+}
+.task-btn {
+    color: #214347;
+    background: linear-gradient(145deg, #ffffff, #f1f7f7);
+    border: 1px solid #cadfe0;
+    border-left: 3px solid #0b8b8e;
+    box-shadow: 0 2px 7px rgb(7 81 85 / 7%);
+}
+.task-btn:hover {
+    color: #17464a;
+    background: #eaf6f4;
+    border-color: #0b9699;
+}
+.task-btn.done {
+    color: #155448;
+    background: linear-gradient(140deg, #e1f6ed, #d1eee5);
+    border-color: #85c7b7;
+    border-left-color: #0b8d7d;
+}
+.task-btn.done .task-name {
+    color: #155448;
+}
+.task-icon,
+.task-btn.done .task-icon {
+    color: #0b777b;
+    opacity: 1;
+}
+.box {
+    color: #ffffff;
+    background: #ffffff;
+    border-color: #0b777b;
+}
+.task-btn.done .box {
+    color: #ffffff;
+    background: #0b8780;
+    border-color: #0b777b;
+}
+.task-btn.is-saving::after {
+    border-color: rgb(11 111 115 / 22%);
+    border-top-color: #0b6f73;
+}
+.empty-state {
+    color: #557579;
+}
+.day-complete {
+    color: #125b53;
+    background: linear-gradient(130deg, #e7f9ef, #f6fffb);
+    border-color: #92d6bc;
+    box-shadow: 0 5px 14px rgb(7 81 85 / 12%);
+}
+.day-complete-icon {
+    color: #ffffff;
+    background: #0b8074;
+}
+.network-error {
+    color: #8d232e;
+    background: #fff1f1;
+    border-color: #e2afb2;
+}
+@media (hover: hover) {
+    .kpi:hover {
+        border-color: #0b9b99;
+        box-shadow: 0 10px 20px rgb(7 81 85 / 18%);
+    }
+}
