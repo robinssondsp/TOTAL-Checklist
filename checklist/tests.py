@@ -77,6 +77,50 @@ class ChecklistViewTests(TestCase):
         self.assertIn('class="task-row"', html)
         self.assertIn('class="kpi kpi-', html)
 
+    @patch('checklist.views.timezone.localdate', return_value=date(2026, 12, 2))
+    def test_calendar_marks_only_days_with_confirmed_progress(self, mocked_today):
+        TaskCheck.objects.create(
+            tarea=self.task, fecha=date(2026, 12, 1),
+            completada=True, actualizado_por=self.user,
+        )
+        response = self.client.get(reverse('checklist:inicio'))
+        days = {item['fecha']: item for item in response.context['dias_calendario']}
+        self.assertEqual(days[date(2026, 12, 1)]['realizadas'], 1)
+        self.assertFalse(days[date(2026, 12, 1)]['completo'])
+        self.assertEqual(days[date(2026, 12, 2)]['realizadas'], 0)
+        self.assertContains(response, 'data-day-progress="1"')
+        self.assertContains(response, 'class="day-progress-dot has-progress"')
+        self.assertContains(response, 'class="daily-hero"')
+        self.assertContains(response, 'data-daily-count')
+        self.assertContains(response, 'data-daily-pct')
+
+    @patch('checklist.views.timezone.localdate', return_value=date(2026, 12, 2))
+    def test_completed_module_badge_uses_saved_tasks(self, mocked_today):
+        for task in Task.objects.filter(modulo='SISTEMAS'):
+            TaskCheck.objects.create(
+                tarea=task, fecha=date(2026, 12, 2),
+                completada=True, actualizado_por=self.user,
+            )
+        response = self.client.get(reverse('checklist:inicio'))
+        self.assertContains(response, 'class="module-complete"', count=1)
+        self.assertContains(response, 'aria-label="Módulo completado"')
+        self.assertContains(response, 'class="module-complete is-hidden"', count=2)
+        self.assertContains(response, 'data-daily-count>4 / 17 tareas')
+
+    def test_satin_theme_is_lightweight_and_keeps_mobile_navigation(self):
+        from pathlib import Path
+        from django.conf import settings
+        response = self.client.get(reverse('checklist:inicio'))
+        self.assertContains(response, '?v=satinado-4')
+        self.assertContains(response, 'class="day-progress-dot', count=len(response.context['dias_mes']))
+        self.assertContains(response, "updateModuleProgress(form, completedBefore, completedNow)")
+        self.assertContains(response, "updateSummary(nextCount")
+        css = (Path(settings.BASE_DIR) / 'static/css/styles.css').read_text(encoding='utf-8')
+        self.assertIn('TOTAL Checklist V.1 | Turquesa satinado', css)
+        self.assertIn('radial-gradient(ellipse at 78% 15%', css)
+        self.assertIn('.daily-hero-fill', css)
+        self.assertIn('prefers-reduced-motion: reduce', css)
+
     def test_icons_exist_for_every_module_and_task(self):
         response = self.client.get(reverse('checklist:inicio'))
         self.assertEqual(response.status_code, 200)

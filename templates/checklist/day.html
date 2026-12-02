@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0b6f73">
     <title>TOTAL Checklist | Paso de la Arena</title>
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=corporativo-3">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=satinado-4">
 </head>
 <body>
 {% endif %}
@@ -22,6 +22,20 @@
             <div class="subtitle">PASO DE LA ARENA</div>
             <div class="month">{{ fecha_actual|date:"F Y" }}</div>
         </header>
+
+        <section class="daily-hero" aria-label="Progreso general de la jornada"
+                 data-total="{{ total_tareas }}">
+            <div class="daily-hero-top">
+                <span class="daily-hero-eyebrow">PROGRESO DE LA JORNADA</span>
+                <span class="daily-hero-count" data-daily-count>{{ realizadas }} / {{ total_tareas }} tareas</span>
+            </div>
+            <div class="daily-hero-value" data-daily-pct>{{ porcentaje }}%</div>
+            <div class="daily-hero-track" role="progressbar" aria-label="Progreso general diario"
+                 aria-valuemin="0" aria-valuemax="{{ total_tareas }}" aria-valuenow="{{ realizadas }}">
+                <span class="daily-hero-fill" style="width:{% widthratio realizadas total_tareas 100 %}%;"></span>
+            </div>
+            <div class="daily-hero-note">Cada tarea completada impulsa tu jornada</div>
+        </section>
 
         <section class="summary" aria-label="Resumen del día"
                  data-total="{{ total_tareas }}"
@@ -97,12 +111,15 @@
         </div>
 
         <nav class="date-strip" aria-label="Seleccionar fecha">
-            {% for dia in dias_mes %}
-                <a href="?fecha={{ dia|date:'Y-m-d' }}"
-                   class="day-chip{% if dia == fecha_actual %} active{% endif %}"
-                   {% if dia == fecha_actual %}aria-current="date"{% endif %}>
-                    <span class="day-num">{{ dia|date:"j" }}</span>
-                    <span class="day-name">{{ dia|date:"D" }}</span>
+            {% for dia in dias_calendario %}
+                <a href="?fecha={{ dia.fecha|date:'Y-m-d' }}"
+                   class="day-chip{% if dia.fecha == fecha_actual %} active{% endif %}"
+                   data-day-progress="{{ dia.realizadas }}"
+                   {% if dia.fecha == fecha_actual %}aria-current="date"{% endif %}
+                   aria-label="{{ dia.fecha|date:'j \d\e F' }}: {{ dia.realizadas }} tareas realizadas">
+                    <span class="day-num">{{ dia.fecha|date:"j" }}</span>
+                    <span class="day-name">{{ dia.fecha|date:"D" }}</span>
+                    <span class="day-progress-dot{% if dia.completo %} is-complete{% elif dia.realizadas > 0 %} has-progress{% endif %}" aria-hidden="true"></span>
                 </a>
             {% endfor %}
         </nav>
@@ -133,6 +150,7 @@
                 <h2 class="module-title" id="module-{{ modulo.codigo }}">
                     <svg class="module-icon" aria-hidden="true" focusable="false"><use href="#icon-{{ modulo.icono }}"></use></svg>
                     <span>{{ modulo.nombre }}</span>
+                    <span class="module-complete{% if modulo.total == 0 or modulo.realizadas != modulo.total %} is-hidden{% endif %}" aria-label="Módulo completado">✓ COMPLETO</span>
                     <span class="module-count" aria-label="{{ modulo.realizadas }} de {{ modulo.total }} tareas realizadas">{{ modulo.realizadas }}/{{ modulo.total }}</span>
                 </h2>
                 <div class="module-progress" role="progressbar"
@@ -262,6 +280,30 @@
                 strong[2].textContent = pendientes;
                 strong[3].textContent = formatPct(porcentaje);
                 summary.dataset.porcentaje = String(porcentaje);
+                const hero = document.querySelector('.daily-hero');
+                if (hero) {
+                    const heroTotal = Number(hero.dataset.total) || 0;
+                    const heroCount = hero.querySelector('[data-daily-count]');
+                    const heroPct = hero.querySelector('[data-daily-pct]');
+                    const heroProgress = hero.querySelector('.daily-hero-track');
+                    const heroFill = hero.querySelector('.daily-hero-fill');
+                    if (heroCount) heroCount.textContent = realizadas + ' / ' + heroTotal + ' tareas';
+                    if (heroPct) heroPct.textContent = formatPct(porcentaje);
+                    if (heroProgress) heroProgress.setAttribute('aria-valuenow', realizadas);
+                    if (heroFill) heroFill.style.width = completedPct + '%';
+                }
+                const currentChip = document.querySelector('.day-chip.active');
+                if (currentChip) {
+                    currentChip.dataset.dayProgress = String(realizadas);
+                    const dot = currentChip.querySelector('.day-progress-dot');
+                    if (dot) {
+                        dot.classList.toggle('has-progress', realizadas > 0 && realizadas < total);
+                        dot.classList.toggle('is-complete', total > 0 && realizadas === total);
+                    }
+                    currentChip.setAttribute('aria-label',
+                        currentChip.querySelector('.day-num').textContent + ': ' +
+                        realizadas + ' tareas realizadas');
+                }
                 if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                     strong.forEach((element, index) => {
                         if (index === 0 || originalValues[index] === element.textContent) return;
@@ -297,6 +339,8 @@
                 bar.setAttribute('aria-valuenow', completed);
                 bar.setAttribute('aria-valuemax', total);
                 fill.style.width = (total ? completed / total * 100 : 0) + '%';
+                const badge = module.querySelector('.module-complete');
+                if (badge) badge.classList.toggle('is-hidden', total === 0 || completed !== total);
             }
 
             function updateCompletionBanner(completed, total, celebrate = false) {

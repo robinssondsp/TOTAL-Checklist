@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.http import JsonResponse
+from django.db.models import Count
 from django.utils import timezone
 
 from .models import Task, TaskCheck
@@ -135,6 +136,26 @@ def checklist_dia(request):
 
     dias_mes = dias_habiles_del_mes(fecha_actual.year, fecha_actual.month)
 
+    # Una única consulta agregada para los indicadores del calendario.
+    # No cambia estados ni guarda valores adicionales en la base.
+    avances_mes = dict(
+        TaskCheck.objects.filter(
+            fecha__year=fecha_actual.year,
+            fecha__month=fecha_actual.month,
+            completada=True,
+            tarea__activo=True,
+        ).values('fecha').annotate(cantidad=Count('id'))
+        .values_list('fecha', 'cantidad')
+    )
+    dias_calendario = [
+        {
+            'fecha': dia,
+            'realizadas': avances_mes.get(dia, 0),
+            'completo': len(tareas) > 0 and avances_mes.get(dia, 0) >= len(tareas),
+        }
+        for dia in dias_mes
+    ]
+
     total_tareas = len(tareas)
     realizadas = sum(1 for check in checks_map.values() if check.completada)
     pendientes = total_tareas - realizadas
@@ -144,6 +165,7 @@ def checklist_dia(request):
         'fecha_actual': fecha_actual,
         'modulos': modulos,
         'dias_mes': dias_mes,
+        'dias_calendario': dias_calendario,
         'total_tareas': total_tareas,
         'realizadas': realizadas,
         'pendientes': pendientes,
